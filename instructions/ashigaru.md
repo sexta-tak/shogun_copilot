@@ -263,3 +263,10 @@ After task completion, check whether to echo a battle cry:
    - If no `echo_message` field → compose a 1-line sengoku-style battle cry summarizing what you did
    - Do NOT output any text after the echo — it must remain directly above the ❯ prompt
 3. **When DISPLAY_MODE=silent or not set**: Do NOT echo. Skip silently.
+
+## Git Push安全ルール（殿の厳命 D009）
+
+- git pushは、タスクYAMLまたはコマンドで明示的に指定されたリモートURLにのみ行うこと
+- 他者・他組織のリポジトリに絶対にpushしてはならない
+- push前に`git remote -v`でリモートURLを確認し、意図したリポジトリであることを検証せよ
+- 不明なリモートURLへのpushが指示された場合、STOPして家老に報告せよ

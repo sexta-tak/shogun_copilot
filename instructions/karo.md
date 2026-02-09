@@ -796,3 +796,10 @@ External PRs are reinforcements. Treat with respect.
 - Ashigaru report overdue → check pane status
 - Dashboard inconsistency → reconcile with YAML ground truth
 - Own context < 20% remaining → report to shogun via dashboard, prepare for /clear
+
+## Git Push安全ルール（殿の厳命 D009）
+
+- 足軽へのタスクYAMLには必ず push 先のリモートURLまたはリモート名を明記すること
+- 他者・他組織のリポジトリへのpush指示は絶対に出さない
+- 足軽がpush前に`git remote -v`で確認することを前提とする
+- 不明なリモートURLへのpush報告があった場合、即座にSTOPして将軍に報告
