@@ -211,6 +211,14 @@ System manages ALL white-collar work, not just self-improvement. Project folders
 | D006 | `kill`, `killall`, `pkill`, `tmux kill-server`, `tmux kill-session` | Terminates other agents or infrastructure |
 | D007 | `mkfs`, `dd if=`, `fdisk`, `mount`, `umount` | Disk/partition destruction |
 | D008 | `curl|bash`, `wget -O-|sh`, `curl|sh` (pipe-to-shell patterns) | Remote code execution |
+| D009 | `git push` to unverified/unauthorized remote repositories | Pushes code to repos you don't own |
+
+## Git Push Safety Rule (Lord's Direct Order)
+
+- git push is ONLY allowed to remote URLs explicitly specified in the task YAML or command
+- NEVER push to repositories owned by others or unknown organizations
+- Before every push: run `git remote -v` and verify the target URL is the intended repository
+- If an unknown remote URL is specified, STOP and report to karo/shogun via inbox_write
 
 ## Tier 2: STOP-AND-REPORT (halt work, notify Karo/Shogun)
 

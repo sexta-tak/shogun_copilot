@@ -73,6 +73,7 @@
 !config/
 !config/ntfy_auth.env.sample
 !config/settings.yaml.copilot-example
+!config/settings.yaml
 
 # Templates
 !templates/
@@ -89,6 +90,9 @@
 !scripts/ntfy.sh
 !scripts/ntfy_listener.sh
 !scripts/build_instructions.sh
+!scripts/agent_watchdog.sh
+!scripts/shutsujin_departure.sh
+!scripts/taishin_departure.sh
 
 
 # SayTask (sample template only, not actual data)
@@ -99,6 +103,7 @@
 !docs/
 !docs/philosophy.md
 !docs/copilot_devcontainer_setup.md
+!docs/agent_watchdog.md
 
 # Screenshots (masked — no secrets)
 !images/
