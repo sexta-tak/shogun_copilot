@@ -64,9 +64,15 @@
 # Development tooling
 !Makefile
 
+# devcontainer (Copilot CLI support)
+!.devcontainer/
+!.devcontainer/devcontainer.json
+!.devcontainer/post-create.sh
+
 # Config (sample files only, no secrets)
 !config/
 !config/ntfy_auth.env.sample
+!config/settings.yaml.copilot-example
 
 # Templates
 !templates/
@@ -92,6 +98,7 @@
 # Docs
 !docs/
 !docs/philosophy.md
+!docs/copilot_devcontainer_setup.md
 
 # Screenshots (masked — no secrets)
 !images/
@@ -113,6 +120,7 @@
 # Tests
 !tests/
 !tests/*.bats
+!tests/verify_copilot_tmux.sh
 !tests/unit/
 !tests/unit/*.bats
 !tests/integration/

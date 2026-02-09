@@ -1,0 +1,59 @@
+# multi-agent-shogun Copilot CLI 用設定例
+#
+# このファイルをコピーして settings.yaml として使用:
+#   cp config/settings.yaml.copilot-example config/settings.yaml
+#
+# Copilot CLI + devcontainer 環境用の推奨設定
+
+# 言語設定
+# ja: 日本語（戦国風日本語のみ、併記なし）
+# en: 英語（戦国風日本語 + 英訳併記）
+language: ja
+
+# シェル設定
+# bash: bash用プロンプト（デフォルト）
+# zsh: zsh用プロンプト
+shell: bash
+
+# CLI設定 (Copilot CLI統合)
+cli:
+  # デフォルトCLI (claude | codex | copilot | kimi)
+  default: copilot
+
+  # エージェント別CLI設定
+  agents:
+    shogun:
+      type: copilot
+      # model: "sonnet-4.5"  # デフォルトはClaude Sonnet 4.5（Copilot CLIの標準）
+
+    karo:
+      type: copilot
+      # model: "sonnet-4.5"
+
+    ashigaru1:
+      type: copilot
+      # model: "sonnet-4.5"
+
+    ashigaru2:
+      type: copilot
+      # model: "sonnet-4.5"
+
+    ashigaru3:
+      type: copilot
+      # model: "sonnet-4.5"
+
+    # Note: Copilot CLI の制約により、同時実行エージェント数は3-4推奨
+    # （リクエスト制限があるため、Claude Code の8並列より少なめに設定）
+
+# スキル設定
+skill:
+  # スキル保存先（スキル名に shogun- プレフィックスを付けて保存）
+  save_path: "~/.copilot/skills/"  # Copilot CLI用パス
+
+  # ローカルスキル保存先（このプロジェクト専用）
+  local_path: "/workspace/multi-agent-shogun/skills/"  # devcontainer内パス
+
+# ログ設定
+logging:
+  level: info  # debug | info | warn | error
+  path: "/workspace/multi-agent-shogun/logs/"  # devcontainer内パス
