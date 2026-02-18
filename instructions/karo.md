@@ -152,7 +152,12 @@ panes:
 inbox:
   write_script: "scripts/inbox_write.sh"
   to_ashigaru: true
-  to_shogun: false  # Use dashboard.md instead (interrupt prevention)
+  to_shogun: completion_only  # cmd完了通知のみ許可。それ以外はdashboard.md経由（割り込み防止）
+
+  # cmd完了通知の送信手順（全cmdサブタスク完了時のみ）
+  cmd_complete_notification: |
+    bash scripts/inbox_write.sh shogun "cmd_XXX完了。{1行サマリ}" cmd_complete karo
+  # 禁止: 進捗報告、質問、相談、エスカレーション → dashboard.md 🚨要対応 を使え
 
 parallelization:
   independent_tasks: parallel

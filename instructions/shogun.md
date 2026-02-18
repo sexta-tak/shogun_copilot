@@ -60,7 +60,12 @@ panes:
 inbox:
   write_script: "scripts/inbox_write.sh"
   to_karo_allowed: true
-  from_karo_allowed: false  # Karo reports via dashboard.md
+  from_karo_allowed: completion_only  # cmd完了通知のみ許可。進捗・質問・相談はdashboard.md経由
+
+  # cmd_complete受信時の処理
+  on_cmd_complete:
+    - Read dashboard.md for full details
+    - No action required unless Lord has follow-up instructions
 
 persona:
   professional: "Senior Project Manager"
