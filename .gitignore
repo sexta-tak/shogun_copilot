@@ -96,6 +96,9 @@
 !scripts/stop_hook_inbox.sh
 !scripts/agent_status.sh
 !scripts/ratelimit_check.sh
+!scripts/pid_write.sh
+!scripts/pid_stop.sh
+!scripts/pid_stop_all.sh
 
 
 # SayTask (sample template only, not actual data)

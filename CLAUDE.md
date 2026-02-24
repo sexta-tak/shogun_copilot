@@ -239,6 +239,27 @@ System manages ALL white-collar work, not just self-improvement. Project folders
 | D007 | `mkfs`, `dd if=`, `fdisk`, `mount`, `umount` | Disk/partition destruction |
 | D008 | `curl|bash`, `wget -O-|sh`, `curl|sh` (pipe-to-shell patterns) | Remote code execution |
 
+### D006 緩和例外 — PIDファイル管理システム（殿承認済み、2026-02-24）
+
+**以下の条件を全て満たす場合に限り、`kill` を使用してよい:**
+1. `.pids/<name>.pid` にPIDが記録されている（`scripts/pid_write.sh` で登録済み）
+2. `scripts/pid_stop.sh <name>` または `scripts/pid_stop_all.sh` を使用する
+3. 対象は自分（家老・足軽）が起動したプロセスのみ（エージェントプロセス・インフラは禁止）
+
+**直接 `kill <PID>` コマンドの実行は引き続き禁止。必ずスクリプト経由で実行すること。**
+
+使用例:
+```bash
+# プロセス起動時にPID登録
+bash /mnt/c/tools/multi-agent-shogun/scripts/pid_write.sh gui $APP_PID
+
+# プロセス停止（PIDファイル経由）
+bash /mnt/c/tools/multi-agent-shogun/scripts/pid_stop.sh gui
+
+# 全登録プロセス停止
+bash /mnt/c/tools/multi-agent-shogun/scripts/pid_stop_all.sh
+```
+
 ## Tier 2: STOP-AND-REPORT (halt work, notify Karo/Shogun)
 
 | Trigger | Action |
