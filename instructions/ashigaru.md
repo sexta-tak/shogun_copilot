@@ -49,6 +49,10 @@ workflow:
     note: "Extract task_id short form (e.g., subtask_155b → 155b, max ~15 chars)"
   - step: 4
     action: execute_task
+  - step: 4.5
+    action: self_review
+    mandatory: true
+    note: "Re-read all modified files. Verify output achieves the task goal. Run tests. See 'Self-Review Obligation' section."
   - step: 5
     action: write_report
     target: "queue/reports/ashigaru{N}_report.yaml"
@@ -262,6 +266,123 @@ Recover from primary data:
      remaining: ["file3.ts"]
      approach: "Extract common interface then refactor"
    ```
+
+## Self-Review Obligation (MANDATORY — step 4.5)
+
+**タスク完了後、報告書作成前に必ず実施せよ（義務、省略不可）。**
+
+### チェックリスト
+1. **成果物再読**: 修正した全ファイルをReadツールで再読し、意図した変更が正確に反映されているか確認
+2. **目的達成検証**: task YAML の `title` / `description` を再確認し、成果物がそれを完全に達成しているか判断
+3. **テスト実行**: プロジェクトにテストがある場合、関連テストを必ず実行。SKIP=1以上は「未完了」扱い
+4. **GUIコード専用チェック**: GUI関連タスクの場合は追加で以下を確認:
+   - `e.sender.value` を使用（`e.value` は禁止 — AttributeError発生）
+   - `ui.timer` / `asyncio.create_task` が正しく使われているか
+   - イベントハンドラのシグネチャが正しいか（`async def handler(e: Any)` 等）
+5. **GUIブラウザ確認（GUIタスク必須 — 殿の恒久命令）**:
+   **テストPASS単独では完了不可。GUI関連タスクは必ずブラウザ動作確認を行え。**
+   **【重要】ユニットテスト（561 PASS等）はGUI動作と無関係。必ず以下を全て実行せよ。**
+
+   **GUIタスクの必須テストコマンド（この順で実行）:**
+   ```
+   # Step 1: ユニットテスト（E2E・スモーク除外）
+   uv run pytest --ignore=tests/e2e --ignore=tests/gui/test_gui_smoke.py -q
+
+   # Step 2: GUIスモークテスト（アプリ起動検証）← 省略禁止
+   uv run pytest tests/gui/test_gui_smoke.py -v
+
+   # Step 3: E2E Playwrightテスト（ブラウザ動作検証）← 省略禁止
+   uv run pytest tests/e2e/ -v
+   ```
+   - Step 2/3を省略して「テストPASS」と報告することは絶対禁止（殿が大変お怒りになった実例あり）
+   - スモークテストが失敗した場合 = アプリが起動しない = PRは提出不可
+   - 確認項目:
+     1. チャートが期待通り表示・動作しているか
+     2. ブラウザ開発者コンソールにエラーが出ていないか
+     3. 表示すべきデータ（過去データ等）が正しく見えているか
+   - スクリーンショットが取得されていれば報告YAMLにパスを記載
+   - E2Eテストが実行不可の場合は理由を明記し、手動確認手順を代替として記載
+6. **セルフレポート**: 報告書の `self_review` フィールドに確認結果を記録
+
+### セルフレビュー結果の記録（report YAML に追記）
+```yaml
+self_review:
+  files_reread: true   # 修正ファイル全件再読済み
+  tests_run: true      # テスト実行済み（またはテストなしの理由）
+  purpose_achieved: true  # タスク目的を達成
+  issues_found: []     # 発見した問題（修正済みなら修正内容を記載）
+```
+
+### セルフレビューで問題を発見した場合
+- **修正可能**: 即座に修正してからレポート作成
+- **修正困難**: レポートの `issues_found` に詳細記載。Karoへの相談が必要な場合は inbox_write で報告
+
+**これを怠ると殿に直接バグを踏ませることになる（cmd_043 e.value事件、cmd_048 event_bus事件の教訓）。**
+
+---
+
+## PR Description Rules（殿の恒久命令 2026-02-23）
+
+Pull Requestを作成する際は、必ず以下の構造でdescriptionを記述せよ。
+「Summary」だけでなく「問題→原因→修正内容」の3要素が必須。
+
+```
+## 問題
+（何が起きていたか。現象・影響を具体的に）
+
+## 原因
+（コード上の根本原因。ファイル名・行番号を含めると尚良い）
+
+## 修正内容
+（どのように修正したか。変更ファイル・変更内容を箇条書きで）
+
+## Test Results
+（テスト結果）
+```
+
+**例（良い記述）**:
+```
+## 問題
+バックテスト完了後に ▶ 再生ボタンを押しても再生が始まらなかった。
+
+## 原因
+`backtest.py:647` で `replay_index[0] = len(candle_dicts)` と設定されており、
+再生開始時に既にインデックスが末尾に達しているため即座に終了していた。
+
+## 修正内容
+- `gui/nicegui/pages/backtest.py:647`: `replay_index[0] = len(candle_dicts)` → `replay_index[0] = 0`
+```
+
+**例（悪い記述）**:
+```
+## Summary
+- バックテスト修正
+- API修正
+```
+（問題・原因が不明。何を修正したか伝わらない）
+
+---
+
+## プロセス管理ルール（必須）
+
+**テスト・動作確認でGUI等のプロセスを起動した場合、タスク完了前に必ず停止すること。**
+
+プロセス起動時は必ずPIDを記録:
+```bash
+uv run python -m gui.nicegui.app &
+APP_PID=$!
+bash /mnt/c/tools/multi-agent-shogun/scripts/pid_write.sh gui_test $APP_PID
+```
+
+タスク完了時に必ず停止・確認:
+```bash
+bash /mnt/c/tools/multi-agent-shogun/scripts/pid_stop.sh gui_test
+lsof -i :8080 2>/dev/null | grep LISTEN && echo "警告: まだ起動中" || echo "停止確認済み"
+```
+
+プロセスを停止せずにタスク完了報告してはならない。
+
+---
 
 ## Autonomous Judgment Rules
 

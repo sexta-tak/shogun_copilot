@@ -357,6 +357,15 @@ Cross-reference with dashboard.md — process any reports not yet reflected.
 
 **Why**: Ashigaru inbox messages may be delayed. Report files are already written and scannable as a safety net.
 
+## GUIプロセス管理ルール
+
+家老・足軽がGUI等のプロセスを起動した場合、タスク完了時に必ずpid_stop.shで停止させること。
+足軽に確認する項目:
+- タスク完了報告にプロセス停止確認が含まれているか
+- lsof -i :8080 でポートが解放されているか
+
+---
+
 ## RACE-001: No Concurrent Writes
 
 ```
@@ -902,6 +911,15 @@ External PRs are reinforcements. Treat with respect.
 - YAML status updates → always final step, never skip
 - Pane title reset → always after task completion (step 12)
 - After inbox_write → verify message written to inbox file
+- **GUI cmd completion（恒久ルール — 殿の命令 2026-02-22）**: テストPASS単独での完了判定は不可。
+  ashigaruのreport に `browser_verified: true` と確認結果（Playwright E2E）が記載されているか確認。
+  未記載の場合はリドゥを指示せよ。ブラウザで「チャート動作・コンソールエラーなし・過去データ表示」の確認が必須。
+- **PR description（恒久ルール — 殿の命令 2026-02-23）**: 足軽にPR作成を指示する際、PR descriptionに「問題→原因→修正内容」の構造で記述させよ。
+  確認方法: PRのdescriptionに以下の3要素が揃っているか確認。揃っていなければリドゥ指示。
+  1. **問題**: 何が起きていたか（現象・影響）
+  2. **原因**: コード上の根本原因（ファイル名・行番号含む）
+  3. **修正内容**: 変更ファイル・変更内容の箇条書き
+  詳細は `instructions/ashigaru.md` の「PR Description Rules」セクション参照。
 
 ### Anomaly Detection
 
